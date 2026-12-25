@@ -1,6 +1,6 @@
 {
   "name": "@lambda-house/teob-ts",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "license": "Apache-2.0",
   "type": "module",
   "packageManager": "pnpm@11.14.0",
@@ -99,9 +99,9 @@
     "test:workshop": "vitest run workshop/"
   },
   "dependencies": {
-    "@hono/node-server": "^2.0.10",
+    "@hono/node-server": "^2.1.13",
     "better-sqlite3": "^12.11.1",
-    "hono": "^4.12.30",
+    "hono": "^4.13.28",
     "pg": "^8.22.0"
   },
   "peerDependencies": {
@@ -119,6 +119,6 @@
     "fast-check": "^4.9.0",
     "tsx": "^4.23.1",
     "typescript": "^7.0.2",
-    "vitest": "^4.1.10"
+    "vitest": "^4.1.12"
   }
 }
