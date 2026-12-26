@@ -1,16 +1,18 @@
 name: Publish to npm
 
-# Publishes @lambda-house/teob-ts to npmjs.com.
+# Stages a version of @lambda-house/teob-ts on npmjs.com. It is public only once a maintainer approves it with their
+# second factor: on npmjs.com, or with the command the run's summary shows (npm 11.15 or later).
 #
-# Manual only: a public release happens when someone dispatches this workflow, never from a tag push.
+# Manual only: a release starts when someone dispatches this workflow, never from a tag push.
 #
 # Runs on teob-cc's own runners for public repositories ([self-hosted, teob-cc-public]), never on GitHub-hosted
 # ones. npm's OIDC trusted publishing and --provenance work on GitHub-hosted runners only ("Self-hosted runners
-# are not currently supported", docs.npmjs.com/trusted-publishers), so this publishes with a token and without
+# are not currently supported", docs.npmjs.com/trusted-publishers), so this stages with a token and without
 # provenance.
 #
-# Secret: NPM_TOKEN — a granular npmjs.com access token with read/write on @lambda-house/teob-ts only
-# (npmjs.com → Access Tokens → Granular; it expires, renew it there).
+# Secret: NPM_TOKEN — a granular npmjs.com access token with "Read and write (stage only)" on @lambda-house/teob-ts only
+# (npmjs.com → Access Tokens → Granular; it expires, renew it there). It needs no bypass of two-factor authentication,
+# and it cannot publish: npm ends publishing with bypass tokens in January 2027.
 
 on:
   workflow_dispatch:
@@ -59,15 +61,20 @@ jobs:
       - name: Set version
         run: npm version "${{ steps.version.outputs.VERSION }}" --no-git-tag-version --allow-same-version
 
-      - name: Publish
-        run: npm publish --access public
+      - name: Stage
+        id: stage
+        run: |
+          out="$RUNNER_TEMP/staged.json"
+          npm stage publish --access public --json > "$out" || { cat "$out"; exit 1; }
+          cat "$out"
+          echo "ID=$(node -p 'Object.values(JSON.parse(fs.readFileSync(process.argv[1], "utf8")))[0].stageId' "$out")" >> $GITHUB_OUTPUT
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: Summary
         run: |
-          echo "### Published to npmjs.com" >> $GITHUB_STEP_SUMMARY
+          echo "### Staged on npmjs.com, not public yet" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "**Package:** @lambda-house/teob-ts" >> $GITHUB_STEP_SUMMARY
           echo "**Version:** ${{ steps.version.outputs.VERSION }}" >> $GITHUB_STEP_SUMMARY
-          echo "**URL:** https://www.npmjs.com/package/@lambda-house/teob-ts" >> $GITHUB_STEP_SUMMARY
+          echo "**To publish it:** \`npm stage approve ${{ steps.stage.outputs.ID }}\`, or approve it on https://www.npmjs.com/package/@lambda-house/teob-ts" >> $GITHUB_STEP_SUMMARY
