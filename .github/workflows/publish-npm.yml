@@ -6,10 +6,9 @@ name: Publish to npm
 # approves it with 2FA, on npmjs.com (Staged Packages) or with `npm stage approve <stage-id>`
 # (docs.npmjs.com/staged-publishing). `npm stage` needs npm 11.15 or later.
 #
-# Runs on teob-cc's own runners for public repositories ([self-hosted, teob-cc-public]), never on GitHub-hosted
-# ones. npm's OIDC trusted publishing and --provenance work on GitHub-hosted runners only ("Self-hosted runners
-# are not currently supported", docs.npmjs.com/trusted-publishers), so this publishes with a token and without
-# provenance.
+# Runs on a GitHub-hosted standard runner, free for a public repository. It publishes with a token and without
+# provenance. npm's OIDC trusted publishing and --provenance work on these runners (docs.npmjs.com/trusted-publishers)
+# and could replace the token; that is a separate change.
 #
 # Secret: NPM_TOKEN, a granular npmjs.com access token, "Read and write (stage only)", on @lambda-house/teob-ts only.
 # It cannot publish directly. It expires on 26 March 2027: make a new one on npmjs.com (Access Tokens) before then.
@@ -27,7 +26,7 @@ permissions:
 
 jobs:
   publish:
-    runs-on: [self-hosted, teob-cc-public]
+    runs-on: ubuntu-latest
 
     steps:
       - uses: actions/checkout@v4
